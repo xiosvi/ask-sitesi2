@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mansur ❤️ Mira</title>
+    <meta name="description" content="Mansur ve Mira'nın aşk hikayesi.">
+    <meta name="keywords" content="aşk, sevgili, mansur, mira">
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;700&display=swap" rel="stylesheet">
+
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Dancing Script', cursive;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #2b004f, #5f189e, #8a2be2);
+            overflow-x: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: white;
+            user-select: none;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 700px;
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 30px;
+            padding: 40px;
+            text-align: center;
+            box-shadow: 0 0 30px rgba(255, 255, 255, 0.15);
+            z-index: 2;
+        }
+
+        h1 { font-size: 4rem; margin-bottom: 20px; text-shadow: 0 0 20px #fff; }
+        h2 { font-size: 2.5rem; margin-bottom: 25px; }
+        .counter { font-size: 2rem; line-height: 1.8; margin-bottom: 30px; }
+        .message-box { background: rgba(255, 255, 255, 0.1); padding: 25px; border-radius: 20px; font-size: 2rem; margin-top: 20px; }
+        .footer { margin-top: 30px; font-size: 1.7rem; opacity: 0.9; }
+
+        /* --- SPOTIFY WIDGET (SAĞ ALT) --- */
+        .spotify-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 10;
+            width: 300px;
+            height: 80px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        /* --- ONLINE CHAT WIDGET (SOL ALT) --- */
+        .chat-container {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            z-index: 10;
+            width: 300px;
+            background: rgba(43, 0, 79, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+            font-family: sans-serif; /* Mesajların rahat okunması için düz font */
+        }
+
+        .chat-title {
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.6rem;
+            text-align: center;
+            margin-bottom: 8px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding-bottom: 5px;
+            color: #d8a8ff;
+        }
+
+        .chat-messages {
+            height: 140px;
+            overflow-y: auto;
+            margin-bottom: 8px;
+            padding-right: 5px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        /* Scrollbar tasarımı */
+        .chat-messages::-webkit-scrollbar { width: 4px; }
+        .chat-messages::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.25); border-radius: 4px; }
+
+        .msg {
+            background: rgba(255, 255, 255, 0.08);
+            padding: 6px 10px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            word-break: break-word;
+            line-height: 1.3;
+        }
+        .msg-sender { font-weight: bold; color: #e4beff; margin-right: 4px; }
+
+        .chat-input-area {
+            display: flex;
+            gap: 5px;
+        }
+
+        .chat-input-area input {
+            flex: 1;
+            background: rgba(255,255,255,0.12);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 6px;
+            padding: 6px 10px;
+            color: white;
+            font-size: 0.85rem;
+            outline: none;
+        }
+
+        .chat-input-area button {
+            background: #8a2be2;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.85rem;
+            transition: 0.2s;
+        }
+        .chat-input-area button:hover { background: #a14fff; }
+
+        /* Uçan Kalpler */
+        .heart { position: fixed; bottom: -50px; font-size: 25px; animation: floatUp linear infinite; color: #d8a8ff; pointer-events: none; z-index: 1; }
+        @keyframes floatUp { 0% { transform: translateY(0) rotate(0deg); opacity: 1; } 100% { transform: translateY(-120vh) rotate(360deg); opacity: 0; } }
+
+        /* Mobil Görünüm Uyumluluğu */
+        @media(max-width: 768px) {
+            body { flex-direction: column; justify-content: flex-start; padding-top: 10px; }
+            .container { max-width: 100%; margin-bottom: 20px; }
+            h1 { font-size: 2.6rem; }
+            h2 { font-size: 1.8rem; }
+            .counter { font-size: 1.4rem; }
+            .message-box { font-size: 1.5rem; }
+            .spotify-container { position: static; width: 100%; margin-top: 15px; }
+            .chat-container { position: static; width: 100%; margin-top: 15px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Seni Her Zaman Seveceğim ❤️</h1>
+    <h2>Mansur ❤️ Mira</h2>
+    <div class="counter" id="counter"></div>
+    <div class="message-box" id="dailyMessage"></div>
+    <div class="footer">💜 Sonsuza kadar birlikte 💜</div>
+</div>
+
+<div class="spotify-container">
+    <iframe src="https://open.spotify.com/embed/playlist/SPOTIFY_PLAYLIST_ID_BURAYA?utm_source=generator&theme=0" 
+            width="100%" height="80" frameBorder="0" allowfullscreen="" 
+            allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy">
+    </iframe>
+</div>
+
+<div class="chat-container">
+    <div class="chat-title">Aşk Notlarımız 💜</div>
+    <div class="chat-messages" id="chatMessages"></div>
+    <div class="chat-input-area">
+        <input type="text" id="chatInput" placeholder="Bir şey yaz..." maxlength="100">
+        <button id="sendBtn">Gönder</button>
+    </div>
+</div>
+
+<script>
+    // --- BURAYA KENDİ FIREBASE PROJE BİLGİLERİNİ YAPIŞTIR ---
+    const firebaseConfig = {
+        apiKey: "BURAYA_APİ_KEY",
+        authDomain: "BURAYA_AUTH_DOMAİN",
+        databaseURL: "BURAYA_DATABASE_URL",
+        projectId: "BURAYA_PROJE_ID",
+        storageBucket: "BURAYA_STORAGE_BUCKET",
+        messagingSenderId: "BURAYA_SENDER_ID",
+        appId: "BURAYA_APP_ID"
+    };
+
+    // Firebase Başlatma
+    firebase.initializeApp(firebaseConfig);
+    const database = firebase.database();
+    const chatRef = database.ref("messages");
+
+    // Giriş Yapan Kişiyi Tanıma (Mansur / Mira)
+    let username = localStorage.getItem("chat_username");
+    if (!username) {
+        let choice = prompt("Giriş yapan kim? (Mansur / Mira)");
+        if (choice && choice.trim().toLowerCase() === "mansur") username = "Mansur";
+        else if (choice && choice.trim().toLowerCase() === "mira") username = "Mira";
+        else username = "Misafir";
+        localStorage.setItem("chat_username", username);
+    }
+
+    const chatInput = document.getElementById("chatInput");
+    const sendBtn = document.getElementById("sendBtn");
+    const chatMessages = document.getElementById("chatMessages");
+
+    // Mesaj Gönderme
+    function sendMessage() {
+        const text = chatInput.value.trim();
+        if (text !== "") {
+            chatRef.push().set({
+                sender: username,
+                message: text,
+                timestamp: Date.now()
+            });
+            chatInput.value = "";
+        }
+    }
+
+    sendBtn.addEventListener("click", sendMessage);
+    chatInput.addEventListener("keypress", (e) => { if (e.key === "Enter") sendMessage(); });
+
+    // Veritabanından Mesajları Anlık Çekme
+    chatRef.limitToLast(30).on("child_added", (snapshot) => {
+        const data = snapshot.val();
+        const msgDiv = document.createElement("div");
+        msgDiv.classList.add("msg");
+        msgDiv.innerHTML = `<span class="msg-sender">${data.sender}:</span>${data.message}`;
+        chatMessages.appendChild(msgDiv);
+        chatMessages.scrollTop = chatMessages.scrollHeight; // Ekranı otomatik aşağı kaydırır
+    });
+
+    // --- SAYAÇ VE KALP FONKSİYONLARI ---
+    const startDate = new Date("2026-05-04T14:00:00");
+    const counterElement = document.getElementById("counter");
+
+    function updateCounter() {
+        const now = new Date();
+        const diff = now - startDate;
+        if (diff < 0) {
+            counterElement.innerHTML = `❤️ 0 Gün<br>💜 0 Saat<br>💕 0 Dakika<br>💞 0 Saniye`;
+            return;
+        }
+        const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+        const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+        const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+        counterElement.innerHTML = `❤️ ${days} Gün<br>💜 ${hours} Saat<br>💕 ${minutes} Dakika<br>💞 ${seconds} Saniye`;
+    }
+    setInterval(updateCounter, 1000);
+    updateCounter();
+
+    const messages = [
+        "Seninle geçen her saniye hayatımın en güzel hediyesi. ❤️",
+        "Gözlerin bana huzurun ne olduğunu öğretti. 💜",
+        "Her gün sana yeniden aşık oluyorum. 💕",
+        "Senin gülüşün bütün karanlığımı aydınlatıyor. ✨",
+        "Bir ömür yetmez seni sevmeye. ❤️",
+        "Kalbimin attığı her anın sebebi sensin. 💞",
+        "Sen yanımdayken dünya daha güzel. 💜",
+        "Hayatımın en güzel tesadüfü sensin. 💕",
+        "Seni bugün de yarın da daima seveceğim. ❤️"
+    ];
+    const timeDiff = new Date() - startDate;
+    const todayIndex = timeDiff < 0 ? 0 : Math.floor(timeDiff / (1000 * 60 * 60 * 24));
+    document.getElementById("dailyMessage").innerText = messages[todayIndex % messages.length];
+
+    function createHeart() {
+        const heart = document.createElement("div");
+        heart.classList.add("heart");
+        heart.innerHTML = "💜";
+        heart.style.left = Math.random() * 100 + "vw";
+        heart.style.animationDuration = (Math.random() * 6 + 6) + "s";
+        heart.style.fontSize = (Math.random() * 20 + 15) + "px";
+        document.body.appendChild(heart);
+        setTimeout(() => { heart.remove(); }, 12000);
+    }
+    setInterval(createHeart, 400);
+</script>
+</body>
+</html>
